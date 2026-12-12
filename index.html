@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChargeSpot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginPage" class="auth-wrap">
+    <div class="auth-card">
+        <div class="brand-mark">⚡</div>
+        <h1>ChargeSpot</h1>
+        <p class="muted">Find. Charge. Go.</p>
+        <div id="loginForm">
+            <h2>Welcome back</h2>
+            <label>Email</label>
+            <input type="email" id="email" placeholder="name@example.com">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+            <button class="primary full" onclick="login()">Login</button>
+            <p class="switch-text">New to ChargeSpot? <button class="text-button" onclick="showSignup()">Create account</button></p>
+            <div class="demo-note">Admin demo: admin@chargespot.com / Admin123</div>
+        </div>
+        <div id="signupForm" class="hidden">
+            <h2>Create driver account</h2>
+            <label>Full name</label>
+            <input id="signupName" type="text" placeholder="Your name">
+            <label>Email</label>
+            <input id="signupEmail" type="email" placeholder="name@example.com">
+            <label>Password</label>
+            <input id="signupPassword" type="password" placeholder="At least 6 characters">
+            <button class="primary full" onclick="registerDriver()">Create account</button>
+            <p class="switch-text"><button class="text-button" onclick="showLogin()">Back to login</button></p>
+        </div>
+    </div>
+</div>
+
+<div id="app" class="app hidden">
+    <aside class="sidebar">
+        <div class="side-brand"><span>⚡</span><div>ChargeSpot<small>EV CHARGING PLATFORM</small></div></div>
+        <div class="nav-label">MENU</div>
+        <button class="nav-button active" data-page="dashboard" onclick="showPage('dashboard')">▦ <span>Dashboard</span></button>
+        <button class="nav-button" data-page="stations" onclick="showPage('stations')">⌖ <span>Charging Stations</span></button>
+        
+        <button class="nav-button" data-page="reservations" onclick="showPage('reservations')">▣ <span>Reservations</span></button>
+        <button class="nav-button admin-only" data-page="iot" onclick="showPage('iot')">⌁ <span>IoT Monitoring</span></button>
+        <button class="nav-button" data-page="history" onclick="showPage('history')">◷ <span>History & Receipts</span></button>
+        <button class="nav-button admin-only" data-page="drivers" onclick="showPage('drivers')">♙ <span>Driver Management</span></button>
+        <button class="nav-button admin-only" data-page="reports" onclick="showPage('reports')">▤ <span>Reports</span></button>
+        <div class="sidebar-bottom">
+            <div class="user-mini"><div class="avatar" id="avatarInitial">U</div><div><b id="sideUser">User</b><small id="sideRole">Driver</small></div></div>
+            <button class="logout-button" onclick="logout()">↪ Log out</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div><div class="eyebrow">CHARGESPOT WORKSPACE</div><h2 id="pageTitle">Dashboard</h2></div>
+            <div class="top-user"><span class="online-dot"></span><span id="topUser">User</span></div>
+        </header>
+
+        <section id="dashboard" class="page">
+            <div class="welcome-panel"><div><div class="eyebrow light">YOUR CHARGING OVERVIEW</div><h1 id="welcomeTitle">Welcome to ChargeSpot</h1><p>Manage charging and find the right station for your journey.</p></div><div class="welcome-icon">⚡</div></div>
+            <div class="stat-grid">
+                <div class="stat-card"><div class="stat-icon blue">⌖</div><span>Total stations</span><strong id="statStations">0</strong></div>
+                <div class="stat-card"><div class="stat-icon green">ϟ</div><span>Available devices</span><strong id="statAvailable">0</strong></div>
+                <div class="stat-card"><div class="stat-icon purple">▣</div><span>Reservations</span><strong id="statReservations">0</strong></div>
+                <div class="stat-card"><div class="stat-icon orange">◉</div><span id="statFourthLabel">Your bookings</span><strong id="statFourth">0</strong></div>
+            </div>
+            <div class="section-heading"><div><h3 id="quickTitle">Charging stations</h3><p>Explore stations and their charging availability.</p></div><button class="outline" onclick="showPage('stations')">View all stations →</button></div>
+            <div id="dashboardStations" class="station-grid"></div>
+        </section>
+
+        <section id="stations" class="page hidden">
+            <div class="section-heading"><div><h3>Charging stations</h3><p>Search stations, check locations and manage station details.</p></div></div>
+            <div id="stationAdminForm" class="form-panel admin-only">
+                <h3 id="stationFormTitle">Add a charging station</h3>
+                <div class="form-grid">
+                    <div><label>Station name</label><input id="stationName" placeholder="e.g. North Riyadh Hub"></div>
+                    <div><label>Location / address</label><input id="stationLocation" placeholder="Enter address or area"></div>
+                    <div><label>Price per kWh (SAR)</label><input id="stationPrice" type="number" min="0.01" step="0.01" placeholder="e.g. 1.20"></div>
+                </div>
+                <div class="form-actions"><button class="primary" id="stationSaveButton" onclick="saveStation()">Add station</button><button class="outline hidden" id="stationCancelButton" onclick="resetStationForm()">Cancel edit</button></div>
+            </div>
+            <div class="toolbar"><span id="stationCount" class="muted"></span></div>
+            <div id="stationsList" class="station-grid"></div>
+            <div class="section-heading compact"><div><h3>Charging outlets</h3><p>Add and manage outlet groups for each station in the same place.</p></div></div>
+            <div class="form-panel admin-only">
+                <h3 id="outletFormTitle">Add charging outlets</h3>
+                <div class="form-grid">
+                    <div><label>Outlet name / group</label><input id="outletName" placeholder="e.g. Fast chargers A"></div>
+                    <div><label>Station</label><select id="outletStation"></select></div>
+                    <div><label>Available device quantity</label><input id="outletQuantity" type="number" min="1" step="1" placeholder="e.g. 4"></div>
+                    <div><label>Charging power (kW)</label><input id="outletRate" type="number" min="1" step="1" placeholder="e.g. 150"></div>
+                </div>
+                <label>Plug types (select one or more)</label>
+                <div class="check-row">
+                    <label><input type="checkbox" name="plugType" value="Type 1"> Type 1</label>
+                    <label><input type="checkbox" name="plugType" value="Type 2"> Type 2</label>
+                    <label><input type="checkbox" name="plugType" value="CCS"> CCS</label>
+                    <label><input type="checkbox" name="plugType" value="CHAdeMO"> CHAdeMO</label>
+                    <label><input type="checkbox" name="plugType" value="GB/T"> GB/T</label>
+                </div>
+                <div class="form-actions"><button class="primary" id="outletSaveButton" onclick="saveOutlet()">Add outlets</button><button class="outline hidden" id="outletCancelButton" onclick="resetOutletForm()">Cancel edit</button></div>
+            </div>
+            <div id="outletsList" class="list-stack"></div>
+
+        </section>
+
+        <section id="reservations" class="page hidden">
+            <div class="section-heading"><div><h3>Reservations & charging estimate</h3><p>Select a station, choose an outlet and enter the energy you need.</p></div></div>
+            <div id="bookingPanel" class="form-panel">
+                <h3>Calculate and book charging</h3>
+                <div class="form-grid">
+                    <div><label>Station</label><select id="bookingStation" onchange="updateBookingOutlets()"></select></div>
+                    <div><label>Charging outlet</label><select id="bookingOutlet" onchange="updatePriceEstimate()"></select></div>
+                    <div><label>Energy needed (kWh)</label><input id="energyNeeded" type="number" min="1" step="0.1" placeholder="e.g. 30" oninput="updatePriceEstimate()"></div>
+                </div>
+                <div class="estimate-box"><div><span>Estimated price</span><strong id="estimatedPrice">0.00 SAR</strong></div><small id="estimateDetails">Choose a station and enter the energy needed.</small></div>
+                <div class="form-actions"><button class="primary" onclick="createReservation()">Confirm reservation</button></div>
+                <p class="small-note">Demo only: payment is simulated. No real card details or payment are processed.</p>
+            </div>
+            <div class="section-heading compact"><div><h3>Reservation list</h3><p id="reservationDescription">Your reservations.</p></div></div>
+            <div id="reservationsList" class="list-stack"></div>
+        </section>
+
+        <section id="iot" class="page hidden admin-only">
+            <div class="section-heading"><div><h3>IoT Monitoring</h3><p>Simulate charger status updates, live energy readings and silent charger alerts.</p></div><div class="card-actions"><button class="primary" id="iotStartButton" onclick="csStartIot()">Start simulator</button><button class="outline" id="iotStopButton" onclick="csStopIot()">Stop simulator</button></div></div>
+            <div class="stat-grid">
+                <div class="stat-card"><span>Online chargers</span><strong id="iotOnline">0</strong></div>
+                <div class="stat-card"><span>Offline chargers</span><strong id="iotOffline">0</strong></div>
+                <div class="stat-card"><span>Energy readings</span><strong id="iotEnergy">0 kWh</strong></div>
+                <div class="stat-card"><span>Sensor alerts</span><strong id="iotAlerts">0</strong></div>
+            </div>
+            <div class="form-panel"><h3>Simulated charger sensors</h3><p class="small-note">TC-30: change a charger state and see it update in station and driver views. TC-31: energy and running cost update during a checked-in session. TC-32: stop the simulator; a charger becomes a possible malfunction after 30 seconds without a report.</p><div id="iotChargerList" class="list-stack"></div></div>
+            <div class="form-panel"><h3>Sensor alerts</h3><div id="iotAlertList" class="list-stack"></div></div>
+        </section>
+
+        <section id="history" class="page hidden">
+            <div class="section-heading"><div><h3>History & digital receipts</h3><p>Review completed, cancelled and previous bookings.</p></div></div>
+            <div id="historyList" class="list-stack"></div>
+        </section>
+
+        <section id="drivers" class="page hidden admin-only">
+            <div class="section-heading"><div><h3>Driver management</h3><p>View registered drivers and suspend or reactivate accounts.</p></div></div>
+            <div id="driversList" class="list-stack"></div>
+        </section>
+
+        <section id="reports" class="page hidden admin-only">
+            <div class="section-heading"><div><h3>Reports & revenue</h3><p>Summary of station activity, bookings and simulated revenue.</p></div></div>
+            <div class="stat-grid">
+                <div class="stat-card"><span>Total bookings</span><strong id="reportBookings">0</strong></div>
+                <div class="stat-card"><span>Completed sessions</span><strong id="reportCompleted">0</strong></div>
+                <div class="stat-card"><span>Estimated revenue</span><strong id="reportRevenue">0 SAR</strong></div>
+                <div class="stat-card"><span>Devices in maintenance</span><strong id="reportMaintenance">0</strong></div>
+                <div class="stat-card"><span>Unpaid reservations</span><strong id="reportUnpaid">0</strong></div>
+            </div>
+            <div class="form-panel"><h3>Booking activity</h3><div id="reportActivity" class="list-stack"></div></div>
+        </section>
+    </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
